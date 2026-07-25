@@ -1,0 +1,22 @@
+.section {
+  padding-bottom: clamp(var(--space-16), 8vw, var(--space-24));
+  animation: fadeIn var(--transition-medium) ease forwards;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-4);
+}
+
+.gridVehicles {
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+}
+
+@media (max-width: 640px) {
+  .grid,
+  .gridVehicles {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+}

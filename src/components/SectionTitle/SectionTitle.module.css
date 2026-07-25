@@ -1,0 +1,37 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+}
+
+.left { align-items: flex-start; text-align: left; }
+.center { align-items: center; text-align: center; }
+.right { align-items: flex-end; text-align: right; }
+
+.accentLine {
+  width: 40px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-accent), var(--electric-blue-light));
+  border-radius: var(--radius-full);
+  animation: slideInRight var(--transition-medium) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.center .accentLine {
+  animation: scaleIn var(--transition-medium) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.title {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: clamp(0.875rem, 1.5vw, 1rem);
+  color: var(--color-text-secondary);
+  max-width: 480px;
+  line-height: 1.6;
+}
