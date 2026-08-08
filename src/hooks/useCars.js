@@ -1,20 +1,21 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import {
   fetchJson,
   getManufacturersUrl,
   getSearchUrl,
-  getCarImageUrl,
+  getBrandLogoUrl,
   getCvSearchUrl,
   getCvAuthHeaders,
   detectProvider,
 } from '../services/api';
 
+const STORAGE_KEY = 'vectordrive_cv_key';
+
 /**
  * useCars.js — Production-grade vehicle data hook
- * Primary: FIPE (free) with picsum.photos images
- * Premium: CarVector (bearer auth)
+ * Primary: FIPE (free) with brand logos via Clearbit
+ * Premium: CarVector (bearer auth) — real vehicle images & specs
  */
-
 export function useCars() {
   const [manufacturers, setManufacturers] = useState([]);
   const [filtered, setFiltered] = useState([]);
@@ -24,19 +25,47 @@ export function useCars() {
   const [provider, setProvider] = useState('fipe');
   const [apiKey, setApiKey] = useState('');
   const abortControllerRef = useRef(null);
+  const hydratedRef = useRef(false);
+
+  // Hydrate API key from localStorage once on mount
+  useEffect(() => {
+    if (hydratedRef.current) return;
+    hydratedRef.current = true;
+
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored && stored.startsWith('cv_')) {
+        setApiKey(stored);
+        setProvider('carvector');
+      }
+    } catch {
+      // localStorage may be unavailable (private mode, etc.)
+    }
+  }, []);
 
   const configureProvider = useCallback((key) => {
-    setApiKey(key);
-    setProvider(detectProvider(key));
+    const trimmed = (key || '').trim();
+    setApiKey(trimmed);
+    setProvider(detectProvider(trimmed));
+
+    try {
+      if (trimmed && trimmed.startsWith('cv_')) {
+        localStorage.setItem(STORAGE_KEY, trimmed);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   /**
-   * Enrich FIPE manufacturers with image URLs.
+   * Enrich FIPE manufacturers with brand logo URLs.
    */
   const enrichWithImages = useCallback((data) => {
     return (data || []).map((m) => ({
       ...m,
-      _imageUrl: getCarImageUrl(`car-${m.codigo}`, 400, 250),
+      _imageUrl: getBrandLogoUrl(m.nome, m.codigo),
       _type: 'manufacturer',
     }));
   }, []);

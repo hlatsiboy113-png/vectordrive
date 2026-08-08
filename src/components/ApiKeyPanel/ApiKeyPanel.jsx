@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { FiKey, FiCheck, FiX, FiShield, FiExternalLink } from 'react-icons/fi';
 import GlassPanel from '../GlassPanel/GlassPanel';
 import styles from './ApiKeyPanel.module.css';
@@ -7,6 +7,11 @@ export default function ApiKeyPanel({ apiKey, provider, onKeyChange, onClear }) 
   const [inputValue, setInputValue] = useState(apiKey);
   const [isVisible, setIsVisible] = useState(false);
   const [saved, setSaved] = useState(false);
+
+  // Keep input in sync when key is hydrated from localStorage
+  useEffect(() => {
+    setInputValue(apiKey || '');
+  }, [apiKey]);
 
   const handleSave = () => {
     onKeyChange(inputValue.trim());
@@ -37,8 +42,9 @@ export default function ApiKeyPanel({ apiKey, provider, onKeyChange, onClear }) 
         </div>
 
         <p className={styles.description}>
-          Enter your CarVector API key to unlock premium features: vehicle images,
-          detailed specs, recalls, and DTC data. Leave empty to use the free FIPE API.
+          Free mode (FIPE) shows brand logos and manufacturer names.
+          Enter a CarVector API key to unlock real vehicle photos, detailed specs,
+          recalls, and DTC data. Leave empty to stay on the free tier.
         </p>
 
         <div className={styles.inputGroup}>

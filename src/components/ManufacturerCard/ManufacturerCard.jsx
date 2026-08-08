@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { FiChevronRight } from 'react-icons/fi';
 import styles from './ManufacturerCard.module.css';
 
@@ -8,11 +8,13 @@ export default function ManufacturerCard({ manufacturer, index = 0 }) {
 
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [currentSrc, setCurrentSrc] = useState(_imageUrl);
+  const [retried, setRetried] = useState(false);
 
   // Generate initials (up to 2 chars)
-  const initials = nome
+  const initials = (nome || '')
     .split(/[\s\-]+/)
-    .map(w => w[0])
+    .map((w) => w[0])
     .join('')
     .slice(0, 2)
     .toUpperCase();
@@ -20,13 +22,27 @@ export default function ManufacturerCard({ manufacturer, index = 0 }) {
   // Deterministic hue from code for unique color per brand
   const hue = ((parseInt(codigo, 10) || 0) * 137) % 360;
 
-  // Show image if URL exists and hasn't errored
-  const showImage = _imageUrl && !imgError;
+  // Show image if we have a URL and it hasn't permanently failed
+  const showImage = currentSrc && !imgError;
+
+  const handleError = useCallback(() => {
+    // One automatic retry with a different free source (ui-avatars)
+    if (!retried && nome) {
+      setRetried(true);
+      setImgLoaded(false);
+      setCurrentSrc(
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(nome)}&background=1a1a2e&color=e94560&size=256&bold=true&format=png`
+      );
+      return;
+    }
+    // Final fallback → colored initials
+    setImgError(true);
+  }, [retried, nome]);
 
   return (
     <article
       className={styles.card}
-      style={{ 
+      style={{
         animationDelay: `${delay}s`,
         '--brand-hue': hue,
       }}
@@ -39,21 +55,23 @@ export default function ManufacturerCard({ manufacturer, index = 0 }) {
           <>
             {!imgLoaded && <div className={styles.imageSkeleton} />}
             <img
-              src={_imageUrl}
-              alt={nome}
+              src={currentSrc}
+              alt={`${nome} logo`}
               className={`${styles.image} ${imgLoaded ? styles.imageVisible : ''}`}
               loading="lazy"
               onLoad={() => setImgLoaded(true)}
-              onError={() => setImgError(true)}
+              onError={handleError}
             />
           </>
         ) : (
           <div className={styles.imageFallback}>
-            <div 
+            <div
               className={styles.initialsCircle}
-              style={{ background: `linear-gradient(135deg, hsl(${hue}, 70%, 55%), hsl(${hue}, 80%, 40%))` }}
+              style={{
+                background: `linear-gradient(135deg, hsl(${hue}, 70%, 55%), hsl(${hue}, 80%, 40%))`,
+              }}
             >
-              <span className={styles.initials}>{initials}</span>
+              <span className={styles.initials}>{initials || '?'}</span>
             </div>
           </div>
         )}
